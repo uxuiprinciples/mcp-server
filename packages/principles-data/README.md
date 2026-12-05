@@ -94,7 +94,7 @@ import type {
 | Data | Count | Description |
 |------|-------|-------------|
 | Principles | 195 | Research-backed UX/UI principles |
-| Citations | 2,400 | Academic references (floor, rounded down to the hundred) |
+| Citations | not bundled | The reference list of each principle is on its page at uxuiprinciples.com (from 1.2.0) |
 | Smells | 12 | Anti-patterns with fix recipes |
 | Flows | 12 | User journey checklists |
 | Locales | 2 | English and Spanish |

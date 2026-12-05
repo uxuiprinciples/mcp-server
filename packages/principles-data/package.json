@@ -1,6 +1,6 @@
 {
   "name": "@uxuiprinciples/principles-data",
-  "version": "1.1.7",
+  "version": "1.2.0",
   "description": "Data layer for UX/UI Principles - the full research-backed principle taxonomy (metadata), UX smells, and flow checklists.",
   "publishConfig": {
     "access": "public"

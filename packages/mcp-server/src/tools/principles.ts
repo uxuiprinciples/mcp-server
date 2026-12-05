@@ -6,6 +6,7 @@ import {
   loadPrinciples,
   getPrinciple,
   searchPrinciples,
+  type Citation,
   type PrincipleWithContent,
   type PrincipleSummary,
   type Locale
@@ -27,11 +28,31 @@ function normalizeLimit(limit: number | undefined, fallback: number): number {
 /**
  * Tool: get_principle
  *
- * Free mode: metadata, aiSummary, citations and the link, from the bundled
- * dataset. Pro mode (UXUI_API_KEY set): the same plus the full guide body
- * fetched from /api/v1/principles. An API failure degrades to the free
- * answer with `proError` filled in, never to an error.
+ * Free mode: metadata, aiSummary and the link, from the bundled dataset; the
+ * citations are on the principle page (not bundled from 1.4.0). Pro mode
+ * (UXUI_API_KEY set): the same plus the full guide body and its citations,
+ * fetched from /api/v1/principles one principle at a time. An API failure
+ * degrades to the free answer with `proError` filled in, never to an error.
  */
+function citationsFrom(frontmatter: Record<string, unknown> | undefined): Citation[] {
+  const list = frontmatter?.furtherReading;
+  if (!Array.isArray(list)) return [];
+  const out: Citation[] = [];
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue;
+    const c = raw as Record<string, unknown>;
+    if (!c.author || !c.title) continue;
+    out.push({
+      author: String(c.author),
+      title: String(c.title),
+      ...(typeof c.year === 'number' || typeof c.year === 'string' ? { year: c.year } : {}),
+      ...(typeof c.url === 'string' && /^https?:\/\//.test(c.url) ? { url: c.url } : {}),
+      ...(typeof c.publisher === 'string' ? { publisher: c.publisher } : {}),
+    });
+  }
+  return out;
+}
+
 export async function getPrincipleTool(slug: string, locale: Locale = 'en'): Promise<{
   success: boolean;
   tier: 'free' | 'pro';
@@ -73,6 +94,7 @@ export async function getPrincipleTool(slug: string, locale: Locale = 'en'): Pro
         // The full guide replaces the summary-plus-link stub; the link stays
         // in frontmatter.url for citing.
         content: body || principle.content,
+        citations: citationsFrom(remote.data.frontmatter),
       },
     };
   } catch (error) {

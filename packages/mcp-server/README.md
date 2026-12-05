@@ -1,6 +1,6 @@
 # @uxuiprinciples/mcp-server
 
-MCP server for UX/UI Principles: 195 research-backed principles with their citations, 12 UX smells with fix recipes and 12 user-flow checklists, in English and Spanish, inside Claude Code, Claude Desktop, Cursor, VS Code, Windsurf or any MCP client.
+MCP server for UX/UI Principles: 195 research-backed principles, 12 UX smells with fix recipes and 12 user-flow checklists, in English and Spanish, inside Claude Code, Claude Desktop, Cursor, VS Code, Windsurf or any MCP client.
 
 Free and offline by default: the dataset ships inside the package and the server makes no network call. A Principles Library API key turns on **pro mode**, which adds the full guide bodies, the AI prompts and an interface audit through the uxuiprinciples.com API.
 
@@ -96,7 +96,7 @@ The [Principles Library](https://uxuiprinciples.com/en/developers) ($59/year) in
 
 | Tool | Free mode | Pro mode |
 |------|-----------|----------|
-| `get_principle` | Metadata, summary, citations, link | The same plus the full guide body in `content` |
+| `get_principle` | Metadata, summary, link to the page with its references | The same plus the full guide body in `content` and its citations |
 | `get_principle_prompts` | Link to the guide | The principle's AI prompts |
 | `audit_interface` | Refuses with the key hint | Findings mapped to principles and smells, score, priority fixes |
 | `check_requirements` | Refuses with the key hint | Pass or fail per required-state rule, each with its principle and citations |
@@ -123,7 +123,7 @@ For Claude Code: `claude mcp add uxui-principles -e UXUI_API_KEY=uxui_live_... -
 
 | Tool | Description |
 |------|-------------|
-| `get_principle` | One principle by slug: summary, citations (author, title, year, url) and the link to the full guide. Pro: the full guide body |
+| `get_principle` | One principle by slug: summary and the link to the full guide, where its references are listed. Pro: the full guide body and its citations (author, title, year, url) |
 | `search_principles` | Search by query, part, difficulty, or tags |
 | `list_principles` | List all principles or filter by part |
 | `get_principle_prompts` | The AI prompts for a principle. Pro: the prompt texts; free: the link to the guide |
@@ -216,7 +216,7 @@ detect_smell({ description: "el formulario es demasiado largo", locale: "es" })
 
 ## Data included
 
-- **195 principles** across 6 parts, with 500+ bibliographic references returned by `get_principle` (the guides cite 2,400+ academic citations in full)
+- **195 principles** across 6 parts; the guides cite 2,400+ academic sources, returned by `get_principle` in Pro mode one principle at a time
 - **12 UX smells** with fix recipes
 - **12 user flows** with checklists
 - **Bilingual** (English + Spanish)

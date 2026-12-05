@@ -87,7 +87,7 @@ const fakeApi = http.createServer((req, res) => {
       if (slug === 'does-not-exist') return send(404, { success: false, error: { code: 'NOT_FOUND', message: 'nope' } });
       return send(200, {
         success: true,
-        data: { slug, title: 'Fake', code: 'X.0.0.00', part: 'part-1', partName: 'Foundations', difficulty: 'beginner', readTime: 5, content: FAKE_BODY, frontmatter: { vibeCodingPrompts: FAKE_PROMPTS } },
+        data: { slug, title: 'Fake', code: 'X.0.0.00', part: 'part-1', partName: 'Foundations', difficulty: 'beginner', readTime: 5, content: FAKE_BODY, frontmatter: { furtherReading: [{ author: 'Hick, W. E.', title: 'On the rate of gain of information', year: 1952 }], vibeCodingPrompts: FAKE_PROMPTS } },
         meta: { tier: 'pro' },
       });
     }
@@ -233,10 +233,9 @@ function cleanup() {
   const principle = await s.payload('get_principle', { slug: 'automation-bias-prevention', locale: 'en' });
   if (!principle.success || principle.tier !== 'free' || !principle.principle?.content?.includes('uxuiprinciples.com')) fail('free get_principle missing summary/link or tier');
 
-  // Citations ship with the principle (bibliographic frontmatter, not the paywalled body).
+  // Citations are not bundled (from 1.4.0): the free answer links to the page that lists them.
   const hicks = await s.payload('get_principle', { slug: 'hicks-law', locale: 'en' });
-  const cites = hicks.principle?.citations;
-  if (!Array.isArray(cites) || cites.length === 0 || !cites[0].author || !cites[0].title) fail(`get_principle hicks-law should carry citations, got ${JSON.stringify(cites).slice(0, 120)}`);
+  if (Array.isArray(hicks.principle?.citations) && hicks.principle.citations.length > 0) fail('free get_principle must not carry bundled citations');
 
   const prompts = await s.payload('get_principle_prompts', { slug: 'hicks-law' });
   if (!prompts.success || prompts.tier !== 'free' || prompts.prompts?.length !== 0 || !/UXUI_API_KEY/.test(prompts.note ?? '')) fail(`free get_principle_prompts should return no prompts and the key hint: ${JSON.stringify(prompts).slice(0, 160)}`);
@@ -269,7 +268,7 @@ function cleanup() {
 
   s.stop();
   if (apiRequests.length !== 0) fail(`free mode must not touch the API, saw ${apiRequests.length} request(s)`);
-  console.log(`smoke-test free mode OK: ${tools.length} tools, EN=${en.total} ES=${es.total} principles, ${catalogue.length} smells detected from fixtures and keywords in en+es, citations OK, audit refused, 0 API requests`);
+  console.log(`smoke-test free mode OK: ${tools.length} tools, EN=${en.total} ES=${es.total} principles, ${catalogue.length} smells detected from fixtures and keywords in en+es, no bundled citations, audit refused, 0 API requests`);
 }
 
 // ---------------------------------------------------------------------------
@@ -282,7 +281,7 @@ function cleanup() {
 
   const full = await s.payload('get_principle', { slug: 'hicks-law', locale: 'es' });
   if (!full.success || full.tier !== 'pro' || full.principle?.content !== FAKE_BODY) fail(`pro get_principle should carry the API body: ${JSON.stringify(full).slice(0, 200)}`);
-  if (!Array.isArray(full.principle?.citations) || full.principle.citations.length === 0) fail('pro get_principle lost the bundled citations');
+  if (full.principle?.citations?.[0]?.author !== 'Hick, W. E.' || full.principle.citations[0].year !== 1952) fail(`pro get_principle should carry the citations from the API: ${JSON.stringify(full.principle?.citations)}`);
 
   const prompts = await s.payload('get_principle_prompts', { slug: 'hicks-law' });
   if (!prompts.success || prompts.tier !== 'pro' || JSON.stringify(prompts.prompts) !== JSON.stringify(FAKE_PROMPTS)) fail(`pro get_principle_prompts: ${JSON.stringify(prompts).slice(0, 200)}`);

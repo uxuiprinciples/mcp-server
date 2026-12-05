@@ -75,7 +75,7 @@ export async function checkRequirementsTool(input: CheckInput): Promise<{
       code: 'PRO_REQUIRED',
       error: `check_requirements needs a Principles Library API key. ${PRO_HINT}`,
       freeAlternative:
-        'Without a key, call generate_checklist with the flow id and phase "postflight" for the unevaluated checklist, and get_principle for the citations. Both run offline.',
+        'Without a key, call generate_checklist with the flow id and phase "postflight" for the unevaluated checklist, and get_principle for the principle and the link to its references. Both run offline.',
     };
   }
 

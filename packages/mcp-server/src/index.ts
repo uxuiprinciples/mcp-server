@@ -74,7 +74,7 @@ const SERVER_INSTRUCTIONS = [
   'evidence. Use detect_smell or suggest_fix when a UI has a described problem. Use',
   'get_flow / generate_checklist before designing or shipping a known flow.',
   '',
-  'All tools are read-only. get_principle carries the citations behind each principle.',
+  'All tools are read-only. get_principle carries the citations behind each principle with a Library key; without one it links to the principle page, where they are listed.',
   PRO_MODE
     ? `Pro mode is on (${API_KEY_ENV} is set): get_principle returns the full guide body,`
     : `Free mode: the full guide bodies, the 600+ AI prompts, audit_interface and`,
@@ -129,7 +129,7 @@ const TOOLS = [
   {
     name: 'get_principle',
     title: 'Get a principle',
-    description: `Get one UX/UI principle by slug: title, code, part, difficulty, summary, the bibliographic citations behind it (author, title, year, url) and the link to the full guide on uxuiprinciples.com. With ${API_KEY_ENV} set (pro mode) the full guide body comes back in \`content\`. Use it to identify, summarize or cite a specific principle; use search_principles first when you only have a topic.`,
+    description: `Get one UX/UI principle by slug: title, code, part, difficulty, summary and the link to the full guide on uxuiprinciples.com, where its references are listed. With ${API_KEY_ENV} set (pro mode) the full guide body comes back in \`content\` and the bibliographic citations behind it (author, title, year, url) in \`citations\`. Use it to identify, summarize or cite a specific principle; use search_principles first when you only have a topic.`,
     annotations: PRO_AWARE,
     inputSchema: {
       type: 'object' as const,

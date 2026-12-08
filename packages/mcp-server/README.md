@@ -92,7 +92,7 @@ Point the client at the `uxui-mcp` binary instead of `npx`. Re-run the install t
 
 ## Pro mode (Principles Library key)
 
-The [Principles Library](https://uxuiprinciples.com/en/developers) ($59/year) includes a REST API key. Give it to the server as the `UXUI_API_KEY` environment variable and four tools change. Full guides come one principle per request and count against the key's content quota (40 a day, 150 in 30 days; see the [API changelog](https://uxuiprinciples.com/en/docs/api#changelog)):
+The [Principles Library](https://uxuiprinciples.com/en/developers) ($59/year) includes a REST API key. Give it to the server as the `UXUI_API_KEY` environment variable and four tools change. Full guides come one principle per request and count against the account's content quota (30 a day, 60 in 7 days, 120 in 30 days, shared with reading on the website; see the [API changelog](https://uxuiprinciples.com/en/docs/api#changelog)):
 
 | Tool | Free mode | Pro mode |
 |------|-----------|----------|

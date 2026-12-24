@@ -87,10 +87,17 @@ const SERVER_INSTRUCTIONS = [
   PRO_MODE
     ? 'required-state rules, both through the uxuiprinciples.com API. Everything else stays offline.'
     : 'bundled dataset.',
-  '',
-  'After generating or changing a screen, call check_requirements with the flow, the',
-  'components, the actions (flag the consequential and automated ones) and the states',
-  'you implemented; fix every rule it reports as fail before you finish.',
+  // Only in Pro mode, where check_requirements works. The server describes what
+  // a tool is for; it does not tell the user's agent what to change before it
+  // stops (security audit 2026-12-22, low finding).
+  ...(PRO_MODE
+    ? [
+        '',
+        'After generating or changing a screen, check_requirements can verify it: pass the',
+        'flow, the components, the actions (flag the consequential and automated ones) and',
+        'the states you implemented, and report the rules it marks as fail to the user.',
+      ]
+    : []),
 ].join('\n');
 
 // Create MCP server
@@ -395,7 +402,7 @@ const TOOLS = [
   {
     name: 'check_requirements',
     title: 'Check a screen against the required-state rules',
-    description: `Check a screen you built or designed against eight experience requirements: confirmation before consequential actions, error state, empty state, loading state, undo or edit, sources on AI output, recovery after an AI error, consent before automation. Describe the screen as data (flow, components, actions with flags, states implemented) and get pass, fail or not_applicable per rule, each with the principle it comes from and its citations, plus a markdown summary. Call it after generating or changing a screen and fix every fail. Pro mode only (${API_KEY_ENV} set); without a key use generate_checklist for the unevaluated checklist.`,
+    description: `Check a screen you built or designed against eight experience requirements: confirmation before consequential actions, error state, empty state, loading state, undo or edit, sources on AI output, recovery after an AI error, consent before automation. Describe the screen as data (flow, components, actions with flags, states implemented) and get pass, fail or not_applicable per rule, each with the principle it comes from and its citations, plus a markdown summary. Useful after generating or changing a screen; report each fail to the user. Pro mode only (${API_KEY_ENV} set); without a key use generate_checklist for the unevaluated checklist.`,
     annotations: PRO_AWARE,
     inputSchema: {
       type: 'object' as const,

@@ -1,6 +1,6 @@
 {
   "name": "@uxuiprinciples/mcp-server",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "mcpName": "io.github.joselhurtado/uxui-principles",
   "description": "MCP server for UX/UI Principles - 195 research-backed principles (summaries and links), 12 UX smells, 12 flow checklists, and a pro mode (Principles Library API key) that adds the full guides with their citations, AI prompts, interface audits and required-state checks. For Claude Code, Claude Desktop, Cursor, VS Code and Windsurf.",
   "publishConfig": {

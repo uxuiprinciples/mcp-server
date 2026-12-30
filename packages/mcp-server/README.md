@@ -221,6 +221,16 @@ detect_smell({ description: "el formulario es demasiado largo", locale: "es" })
 - **12 user flows** with checklists
 - **Bilingual** (English + Spanish)
 
+## Privacy
+
+**Free mode** (no `UXUI_API_KEY`): the server makes no network call and sends no telemetry. Every answer comes from the dataset inside the package, and nothing you pass to a tool leaves your machine.
+
+**Pro mode** (`UXUI_API_KEY` set): `get_principle`, `get_principle_prompts`, `audit_interface` and `check_requirements` call the uxuiprinciples.com API over HTTPS, served through Cloudflare, with your key as a Bearer token and the user agent `uxui-mcp/<version>`. For each request the site records the key id, the endpoint, the method, the status, the response time, your IP address and the user agent, to enforce the quotas and stop abuse, and deletes them after 90 days. The screen descriptions and component lists you send to `audit_interface` and `check_requirements` are used to build the answer and are not stored or sent to any AI model or third party.
+
+**Links:** links back to uxuiprinciples.com carry `utm_source=mcp`, `utm_medium=tool` and the tool name as `utm_campaign`, so the site can count visits that start here. They identify the tool, not you.
+
+Full policy: [uxuiprinciples.com/en/privacy](https://uxuiprinciples.com/en/privacy). Questions: hello@uxuiprinciples.com.
+
 ## Local development
 
 ```bash
@@ -231,7 +241,7 @@ npm run build
 node packages/mcp-server/dist/index.js
 ```
 
-`npm run smoke-test --workspace=@uxuiprinciples/mcp-server` packs the build, installs it in a temp project and drives both modes over stdio (pro mode against a local fake of the API). `server.json` next to this README is the MCP Registry manifest; publish with `mcp-publisher publish` after the npm release.
+`npm run smoke-test --workspace=@uxuiprinciples/mcp-server` packs the build, installs it in a temp project and drives both modes over stdio (pro mode against a local fake of the API). `server.json` next to this README is the MCP Registry manifest; the release workflow publishes it to the registry after the npm release.
 
 ## License
 

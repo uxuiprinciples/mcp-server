@@ -12,6 +12,7 @@ import {
   type Locale
 } from '@uxuiprinciples/principles-data';
 import { fetchPrinciple, isProMode, proHint } from '../api-client.js';
+import { tagSiteLinks, withUtm } from '../links.js';
 
 /**
  * Normalize a caller-supplied limit to a positive integer. A zero or negative
@@ -53,6 +54,21 @@ function citationsFrom(frontmatter: Record<string, unknown> | undefined): Citati
   return out;
 }
 
+/**
+ * A copy of the principle with its links to uxuiprinciples.com tagged
+ * (links.ts). The dataset object is cached and shared, so it is never mutated.
+ */
+function withSiteLinks(principle: PrincipleWithContent): PrincipleWithContent {
+  const frontmatter = principle.frontmatter as Record<string, unknown> | undefined;
+  return {
+    ...principle,
+    content: typeof principle.content === 'string' ? tagSiteLinks(principle.content, 'get_principle') : principle.content,
+    ...(frontmatter && typeof frontmatter.url === 'string'
+      ? { frontmatter: { ...frontmatter, url: withUtm(frontmatter.url, 'get_principle') } as PrincipleWithContent['frontmatter'] }
+      : {}),
+  };
+}
+
 export async function getPrincipleTool(slug: string, locale: Locale = 'en'): Promise<{
   success: boolean;
   tier: 'free' | 'pro';
@@ -72,7 +88,7 @@ export async function getPrincipleTool(slug: string, locale: Locale = 'en'): Pro
     }
 
     if (!isProMode()) {
-      return { success: true, tier: 'free', principle };
+      return { success: true, tier: 'free', principle: withSiteLinks(principle) };
     }
 
     const remote = await fetchPrinciple(slug, locale);
@@ -80,7 +96,7 @@ export async function getPrincipleTool(slug: string, locale: Locale = 'en'): Pro
       return {
         success: true,
         tier: 'pro',
-        principle,
+        principle: withSiteLinks(principle),
         proError: { code: remote.code, message: remote.message },
       };
     }
@@ -89,13 +105,13 @@ export async function getPrincipleTool(slug: string, locale: Locale = 'en'): Pro
     return {
       success: true,
       tier: 'pro',
-      principle: {
+      principle: withSiteLinks({
         ...principle,
         // The full guide replaces the summary-plus-link stub; the link stays
         // in frontmatter.url for citing.
         content: body || principle.content,
         citations: citationsFrom(remote.data.frontmatter),
-      },
+      }),
     };
   } catch (error) {
     return {
@@ -229,7 +245,10 @@ export async function getPrinciplePromptsTool(
     }
 
     const frontmatter = principle.frontmatter as Record<string, unknown>;
-    const url = (frontmatter.url as string) || `https://uxuiprinciples.com/${locale}/principles/${principle.slug}`;
+    const url = withUtm(
+      (frontmatter.url as string) || `https://uxuiprinciples.com/${locale}/principles/${principle.slug}`,
+      'get_principle_prompts'
+    );
     const ref = { slug: principle.slug, title: principle.title, url };
 
     if (!isProMode()) {

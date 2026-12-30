@@ -234,11 +234,17 @@ function cleanup() {
   if (!principle.success || principle.tier !== 'free' || !principle.principle?.content?.includes('uxuiprinciples.com')) fail('free get_principle missing summary/link or tier');
 
   // Citations are not bundled (from 1.4.0): the free answer links to the page that lists them.
+  // Links back to the site carry the MCP UTM parameters (1.4.4), in the summary
+  // and in frontmatter.url, and a full stop after a link stays outside it.
+  const utm = 'utm_source=mcp&utm_medium=tool&utm_campaign=get_principle';
+  if (!principle.principle?.content?.includes(utm) || !String(principle.principle?.frontmatter?.url ?? '').endsWith(utm)) fail(`free get_principle links should carry the MCP UTM parameters: ${JSON.stringify(principle.principle?.frontmatter?.url)}`);
+  if (/utm_campaign=get_principle[.,;:]/.test(principle.principle.content)) fail('trailing punctuation was pulled into a tagged link');
   const hicks = await s.payload('get_principle', { slug: 'hicks-law', locale: 'en' });
   if (Array.isArray(hicks.principle?.citations) && hicks.principle.citations.length > 0) fail('free get_principle must not carry bundled citations');
 
   const prompts = await s.payload('get_principle_prompts', { slug: 'hicks-law' });
   if (!prompts.success || prompts.tier !== 'free' || prompts.prompts?.length !== 0 || !/UXUI_API_KEY/.test(prompts.note ?? '')) fail(`free get_principle_prompts should return no prompts and the key hint: ${JSON.stringify(prompts).slice(0, 160)}`);
+  if (!String(prompts.principle?.url ?? '').includes('utm_campaign=get_principle_prompts')) fail(`free get_principle_prompts link should carry the MCP UTM parameters: ${prompts.principle?.url}`);
 
   const audit = await s.call('audit_interface', { description: 'A signup form with twelve required fields and no inline validation.' });
   if (!audit.isError || !/PRO_REQUIRED|UXUI_API_KEY/.test(audit.content?.[0]?.text ?? '')) fail(`free audit_interface should refuse with the key hint: ${audit.content?.[0]?.text?.slice(0, 160)}`);
